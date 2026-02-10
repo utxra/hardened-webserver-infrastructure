@@ -1,0 +1,40 @@
+---
+
+- name: "SEGURIDAD: Actualizar el sistema y aplicar parches"
+  apt:
+    update_cache: yes
+    upgrade: dist
+    autoremove: yes
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "DEFENSA: Instalar utilidades esenciales de seguridad"
+  apt:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ security_packages }}"
+
+- name: "COMPLIANCE: Configurar actualizaciones automáticas de seguridad"
+  copy:
+    src: 20auto-upgrades
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    mode: '0644'
+  when: enable_auto_patches
+
+- name: "AUDITORÍA: Instalar Lynis para escaneo de seguridad"
+  apt:
+    name: lynis
+    state: present
+
+- name: "AUDITORÍA: Ejecutar escaneo de Lynis"
+  command: lynis audit system --quick
+  register: lynis_result
+  failed_when: false # Lynis siempre devuelve avisos, no queremos que rompa el playbook
+
+- name: "AUDITORÍA: Extraer Hardening Index del reporte"
+  shell: grep "hardening_index" /var/log/lynis-report.dat | cut -d'=' -f2
+  register: hardening_score
+  changed_when: false
+
+- name: "AUDITORÍA: Mostrar Hardening Index Final"
+  debug:
+    msg: "Puntuación de Hardening actual: {{ hardening_score.stdout }}"

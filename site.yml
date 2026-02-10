@@ -1,0 +1,8 @@
+---
+- name: "DESPLIEGUE: Infraestructura Web Endurecida"
+  hosts: webservers
+  become: yes
+  roles:
+    - common
+    - security
+    - webserver

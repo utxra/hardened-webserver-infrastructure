@@ -1,0 +1,41 @@
+---
+- name: "SSH: Configurar puerto personalizado"
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?Port'
+    line: "Port {{ vault_ssh_port }}"
+  notify: restart ssh
+  # Razón: Seguridad por oscuridad y reducción de ruido en logs de ataques automáticos.
+
+- name: "SSH: Deshabilitar el acceso del usuario root"
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^PermitRootLogin'
+    line: 'PermitRootLogin no'
+  notify: restart ssh
+
+- name: "SSH: Deshabilitar la autenticación por contraseña"
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^PasswordAuthentication'
+    line: 'PasswordAuthentication no'
+  notify: restart ssh
+
+- name: "FIREWALL: Permitir tráfico SSH en puerto personalizado"
+  ufw:
+    rule: allow
+    port: "{{ vault_ssh_port | int }}"
+    proto: tcp
+
+- name: "FIREWALL: Permitir tráfico HTTP/HTTPS"
+  ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: [80, 443]
+
+- name: "FIREWALL: Habilitar política restrictiva (Deny by default)"
+  ufw:
+    state: enabled
+    policy: deny
+    direction: incoming

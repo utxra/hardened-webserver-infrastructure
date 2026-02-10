@@ -1,0 +1,20 @@
+---
+# Configuración de red y acceso
+ssh_port: 22
+admin_user: vagrant
+
+# Paquetes esenciales de seguridad
+security_packages:
+  - ufw
+  - fail2ban
+  - unattended-upgrades
+  - logwatch
+  - curl
+  - vim
+
+# Configuración de parches automáticos
+enable_auto_patches: true
+
+#Variables para Nginx
+nginx_user: www-data
+nginx_remove_default_site: true
