@@ -3,7 +3,7 @@
   lineinfile:
     path: /etc/ssh/sshd_config
     regexp: '^#?Port'
-    line: "Port {{ vault_ssh_port }}"
+    line: "Port {{ ansible_port | int }}"
   notify: restart ssh
   # Razón: Seguridad por oscuridad y reducción de ruido en logs de ataques automáticos.
 
@@ -24,7 +24,7 @@
 - name: "FIREWALL: Permitir tráfico SSH en puerto personalizado"
   ufw:
     rule: allow
-    port: "{{ vault_ssh_port | int }}"
+    port: "{{ ansible_port | int }}"
     proto: tcp
 
 - name: "FIREWALL: Permitir tráfico HTTP/HTTPS"
