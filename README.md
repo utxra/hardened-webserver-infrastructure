@@ -25,8 +25,7 @@ Tras el despliegue, **he validado** la postura de seguridad obteniendo los sigui
 
 1. **Clonar el repo:** `git clone https://github.com/tu-usuario/hardened-webserver.git`
 2. **Preparar el entorno:** `vagrant up`
-3. **Desplegar la seguridad:** ```bash
-   ansible-playbook site.yml --ask-vault-pass
+3. **Desplegar la seguridad:** `ansible-playbook site.yml --ask-vault-pass`
 
 ---
    Desarrollado con 🛡️ por Fran Ruiz
